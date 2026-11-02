@@ -1,0 +1,112 @@
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/AppNavigator';
+import { useNavigation } from '@react-navigation/native';
+import { useShifts } from '../hooks/useShifts';
+import {
+  ActivityIndicator,
+  Pressable,
+  View,
+  Text,
+  FlatList,
+  StyleSheet,
+} from 'react-native';
+import { format } from 'date-fns';
+import { ru } from 'date-fns/locale';
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
+
+export default function HomeScreen() {
+  const navigation = useNavigation<NavigationProp>();
+  const { shifts, loading, deleteShift } = useShifts();
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.buttons}>
+        <Pressable
+          style={styles.button}
+          onPress={() => navigation.navigate('AddShift')}
+        >
+          <Text style={styles.buttonText}>Добавить смену</Text>
+        </Pressable>
+        <Pressable
+          style={[styles.button, styles.secondaryButton]}
+          onPress={() => navigation.navigate('Stats')}
+        >
+          <Text style={styles.buttonText}>Статистика</Text>
+        </Pressable>
+      </View>
+
+      {shifts.length === 0 ? (
+        <View style={styles.center}>
+          <Text style={styles.emptyText}>Пока нет смен</Text>
+          <Text style={styles.emptySubtext}>Добавь первую смену!</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={shifts}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <View style={styles.shiftCard}>
+              <View style={styles.shiftHeader}>
+                <Text style={styles.shiftDate}>
+                  {format(new Date(item.date), 'dd MMMM yyyy', { locale: ru })}
+                </Text>
+                <Pressable onPress={() => deleteShift(item.id)}>
+                  <Text style={styles.deleteButton}>✕</Text>
+                </Pressable>
+              </View>
+              <View style={styles.shiftStats}>
+                <Text>💰 {item.earnings.toLocaleString()} ₽</Text>
+                <Text>🚗 {item.mileage} км</Text>
+                <Text>📦 {item.ordersCount} заказов</Text>
+              </View>
+            </View>
+          )}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  buttons: { flexDirection: 'row', gap: 8, marginBottom: 16 },
+  button: {
+    flex: 1,
+    backgroundColor: '#007AFF',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  secondaryButton: { backgroundColor: '#34C759' },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  emptyText: { fontSize: 18, fontWeight: '600', marginBottom: 8 },
+  emptySubtext: { fontSize: 14, color: '#666' },
+  shiftCard: {
+    backgroundColor: '#f5f5f5',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+  },
+  shiftHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  shiftDate: { fontSize: 16, fontWeight: '600' },
+  deleteButton: { fontSize: 20, color: '#FF3B30' },
+  shiftStats: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+});
