@@ -1,6 +1,6 @@
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useShifts } from '../hooks/useShifts';
 import {
   ActivityIndicator,
@@ -12,12 +12,19 @@ import {
 } from 'react-native';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
+import { useCallback } from 'react';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
 export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp>();
-  const { shifts, loading, deleteShift } = useShifts();
+  const { shifts, loading, deleteShift, refresh } = useShifts();
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   if (loading) {
     return (
