@@ -9,10 +9,12 @@ import {
   Text,
   FlatList,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { useCallback } from 'react';
+import { resetDatabase } from '../db/database';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
@@ -25,6 +27,29 @@ export default function HomeScreen() {
       refresh();
     }, [refresh]),
   );
+
+  const handleResetDB = async () => {
+    Alert.alert(
+      'Удалить базу данных?',
+      'Все данные будут удалены. Это действие влечёт необратимы последствия!',
+      [
+        { text: 'Отмена', style: 'cancel' },
+        {
+          text: 'Удалить',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await resetDatabase();
+              await refresh();
+              Alert.alert('Успех', 'База данных удалена');
+            } catch (err) {
+              Alert.alert('Ошибка', 'Удалить базу данных не удалось');
+            }
+          },
+        },
+      ],
+    );
+  };
 
   if (loading) {
     return (
@@ -51,6 +76,12 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
+      {__DEV__ && (
+        <Pressable style={styles.devButton} onPress={handleResetDB}>
+          <Text style={styles.devButtonText}>Сбросить БД</Text>
+        </Pressable>
+      )}
+
       {shifts.length === 0 ? (
         <View style={styles.center}>
           <Text style={styles.emptyText}>Пока нет смен</Text>
@@ -71,9 +102,14 @@ export default function HomeScreen() {
                 </Pressable>
               </View>
               <View style={styles.shiftStats}>
-                <Text>💰 {item.earnings.toLocaleString()} ₽</Text>
-                <Text>🚗 {item.mileage} км</Text>
-                <Text>📦 {item.ordersCount} заказов</Text>
+                <Text style={styles.detailText}>🚗 {item.mileage} км</Text>
+                <Text style={styles.detailText}>
+                  📦 {item.ordersCount} заказов
+                </Text>
+                <Text style={styles.detailText}>⏱️ {item.hoursWorked}ч</Text>
+                <Text style={styles.detailText}>
+                  💰 {Math.round(item.netProfit || 0)}₽ / {item.earnings}₽
+                </Text>
               </View>
             </View>
           )}
@@ -115,5 +151,32 @@ const styles = StyleSheet.create({
   shiftStats: {
     flexDirection: 'row',
     justifyContent: 'space-around',
+  },
+  shiftDetails: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#ddd',
+  },
+  detailText: {
+    fontSize: 12,
+    color: '#666',
+  },
+  devButton: {
+    backgroundColor: '#FF9500',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginBottom: 16,
+    borderWidth: 2,
+    borderColor: '#FF6B00',
+    borderStyle: 'dashed',
+  },
+  devButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

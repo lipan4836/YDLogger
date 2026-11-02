@@ -19,10 +19,19 @@ export default function AddShiftScreen() {
   const [mileage, setMileage] = useState('');
   const [orders, setOrders] = useState('');
   const [fuelConsumption, setFuelConsumption] = useState('');
+  const [fuelPrice, setFuelPrice] = useState('');
   const [earnings, setEarnings] = useState('');
+  const [hoursWorked, setHoursWorked] = useState('');
 
   const handleSave = async () => {
-    if (!mileage || !orders || !fuelConsumption || !earnings) {
+    if (
+      !mileage ||
+      !orders ||
+      !fuelConsumption ||
+      !fuelPrice ||
+      !earnings ||
+      !hoursWorked
+    ) {
       Alert.alert('Ошибка', 'Заполни все поля');
       return;
     }
@@ -32,7 +41,9 @@ export default function AddShiftScreen() {
       mileage: Number(mileage),
       ordersCount: Number(orders),
       fuelConsumption: Number(fuelConsumption),
+      fuelPrice: Number(fuelPrice),
       earnings: Number(earnings),
+      hoursWorked: Number(hoursWorked),
     });
 
     navigation.goBack();
@@ -45,50 +56,68 @@ export default function AddShiftScreen() {
         style={styles.input}
         value={date}
         onChangeText={setDate}
-        placeholder='YYYY-MM-DD'
+        placeholder="YYYY-MM-DD"
       />
 
       <Text style={styles.label}>Пробег(км)</Text>
       <TextInput
         style={styles.input}
-        keyboardType='numeric'
+        keyboardType="numeric"
         value={mileage}
         onChangeText={setMileage}
-        placeholder='0'
+        placeholder="0"
       />
 
       <Text style={styles.label}>Количество заказов</Text>
       <TextInput
         style={styles.input}
-        keyboardType='numeric'
+        keyboardType="numeric"
         value={orders}
         onChangeText={setOrders}
-        placeholder='0'
+        placeholder="0"
+      />
+
+      <Text style={styles.label}>Отработано часов</Text>
+      <TextInput
+        style={styles.input}
+        keyboardType="numeric"
+        value={hoursWorked}
+        onChangeText={setHoursWorked}
+        placeholder="0.0"
       />
 
       <Text style={styles.label}>Расход топлива(л/100км)</Text>
       <TextInput
         style={styles.input}
-        keyboardType='numeric'
+        keyboardType="numeric"
         value={fuelConsumption}
         onChangeText={setFuelConsumption}
-        placeholder='0.0'
+        placeholder="0.0"
+      />
+
+      <Text style={styles.label}>Цена бензина(₽/л)</Text>
+      <TextInput
+        style={styles.input}
+        keyboardType="numeric"
+        value={fuelPrice}
+        onChangeText={setFuelPrice}
+        placeholder="0.0"
       />
 
       <Text style={styles.label}>Заработок(₽)</Text>
       <TextInput
         style={styles.input}
-        keyboardType='numeric'
+        keyboardType="numeric"
         value={earnings}
         onChangeText={setEarnings}
-        placeholder='0'
+        placeholder="0"
       />
 
       <Pressable style={styles.button} onPress={handleSave}>
         <Text style={styles.buttonText}>Сохранить</Text>
       </Pressable>
     </ScrollView>
-  )
+  );
 }
 
 const styles = StyleSheet.create({

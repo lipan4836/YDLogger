@@ -12,6 +12,24 @@ export async function getDatabase() {
   return db;
 }
 
+// снести всю базу (для дева)
+export async function resetDatabase(): Promise<void> {
+  try {
+    const database = await getDatabase();
+
+    // Удаляем таблицу
+    await database.execAsync('DROP TABLE IF EXISTS shifts;');
+    console.log('Table shifts dropped');
+
+    // Пересоздаём её с новой схемой
+    await initDatabase();
+    console.log('Database recreated successfully');
+  } catch (error) {
+    console.error('Error resetting database:', error);
+    throw error;
+  }
+}
+
 async function initDatabase() {
   if (!db) return;
 
@@ -22,7 +40,9 @@ async function initDatabase() {
       mileage REAL NOT NULL,
       ordersCount INTEGER NOT NULL,
       fuelConsumption REAL NOT NULL,
+      fuelPrice REAL NOT NULL DEFAULT 0,
       earnings REAL NOT NULL,
+      hoursWorked REAL NOT NULL DEFAULT 0,
       fuelCost REAL,
       notes TEXT,
       createdAt TEXT NOT NULL
@@ -32,16 +52,22 @@ async function initDatabase() {
 
 export async function addShift(shift: ShiftInput): Promise<number> {
   const database = await getDatabase();
+
+  const fuelLiters = (shift.mileage * shift.fuelConsumption) / 100;
+  const fuelCost = fuelLiters * shift.fuelPrice;
+
   const result = await database.runAsync(
-    `INSERT INTO shifts (date, mileage, ordersCount, fuelConsumption, earnings, fuelCost, notes, createdAt)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO shifts (date, mileage, ordersCount, fuelConsumption, fuelPrice, earnings, hoursWorked, fuelCost, notes, createdAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       shift.date,
       shift.mileage,
       shift.ordersCount,
       shift.fuelConsumption,
+      shift.fuelPrice,
       shift.earnings,
-      shift.fuelCost || null,
+      shift.hoursWorked,
+      fuelCost,
       shift.notes || null,
       new Date().toISOString(),
     ],
@@ -52,10 +78,14 @@ export async function addShift(shift: ShiftInput): Promise<number> {
 
 export async function getAllShifts(): Promise<Shift[]> {
   const database = await getDatabase();
-
-  return await database.getAllAsync<Shift>(
+  const shifts = await database.getAllAsync<Shift>(
     'SELECT * FROM shifts ORDER BY date DESC',
   );
+
+  return shifts.map((shift) => ({
+    ...shift,
+    netProfit: shift.earnings - (shift.fuelCost || 0),
+  }));
 }
 
 export async function deleteShift(id: number): Promise<void> {
