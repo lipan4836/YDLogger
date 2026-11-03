@@ -15,6 +15,7 @@ import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { useCallback } from 'react';
 import { resetDatabase } from '../db/database';
+import { seedTestData } from '../utils/mockData';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
@@ -27,6 +28,28 @@ export default function HomeScreen() {
       refresh();
     }, [refresh]),
   );
+
+  const handleSeedTestData = async () => {
+    Alert.alert(
+      'Добавить тестовые смены?',
+      'В базу данных будут добавлены тестовые смены за последние 2 месяца',
+      [
+        { text: 'Отмена', style: 'cancel' },
+        {
+          text: 'Добавить',
+          onPress: async () => {
+            try {
+              await seedTestData();
+              (await refresh(),
+                Alert.alert('Успех', 'Тестовые данные добавлены'));
+            } catch (error) {
+              Alert.alert('Ошибка', 'Не удалось добавить тестовые данные');
+            }
+          },
+        },
+      ],
+    );
+  };
 
   const handleResetDB = async () => {
     Alert.alert(
@@ -77,9 +100,17 @@ export default function HomeScreen() {
       </View>
 
       {__DEV__ && (
-        <Pressable style={styles.devButton} onPress={handleResetDB}>
-          <Text style={styles.devButtonText}>Сбросить БД</Text>
-        </Pressable>
+        <View style={styles.devToolsContainer}>
+          <Pressable style={styles.devButton} onPress={handleResetDB}>
+            <Text style={styles.devButtonText}>Сбросить БД</Text>
+          </Pressable>
+          <Pressable
+            style={[styles.devButton, styles.seedButton]}
+            onPress={handleSeedTestData}
+          >
+            <Text style={styles.devButtonText}>Заполнить базу</Text>
+          </Pressable>
+        </View>
       )}
 
       {shifts.length === 0 ? (
@@ -163,6 +194,15 @@ const styles = StyleSheet.create({
   detailText: {
     fontSize: 12,
     color: '#666',
+  },
+  devToolsContainer: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 16,
+  },
+  seedButton: {
+    backgroundColor: '#34C759',
+    borderColor: '#28A745',
   },
   devButton: {
     backgroundColor: '#FF9500',
