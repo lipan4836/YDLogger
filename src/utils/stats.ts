@@ -1,7 +1,17 @@
-import { isAfter, startOfDay, subDays } from "date-fns";
-import { Shift } from "../types";
+import { format, isAfter, startOfDay, subDays } from 'date-fns';
+import { Shift } from '../types';
 
 export type Period = 'week' | 'month' | 'quarter' | 'year' | 'all';
+
+export interface DailyData {
+  date: string; // dd.mm
+  fullDate: string; // iso
+  earnings: number;
+  netProfit: number;
+  orders: number;
+  mileage: number;
+  hours: number;
+}
 
 export interface ShiftMetrics {
   // деньги
@@ -21,7 +31,10 @@ export interface ShiftMetrics {
   totalOrders: number;
 }
 
-export function calculateMetrics(shifts: Shift[], period: Period): ShiftMetrics {
+export function calculateMetrics(
+  shifts: Shift[],
+  period: Period,
+): ShiftMetrics {
   const filteredShifts = filterShiftsByPeriod(shifts, period);
 
   if (filteredShifts.length === 0) {
@@ -42,7 +55,10 @@ export function calculateMetrics(shifts: Shift[], period: Period): ShiftMetrics 
   }
 
   const totalEarnings = filteredShifts.reduce((sum, s) => sum + s.earnings, 0);
-  const totalFuelCost = filteredShifts.reduce((sum, s) => sum + (s.fuelCost || 0), 0);
+  const totalFuelCost = filteredShifts.reduce(
+    (sum, s) => sum + (s.fuelCost || 0),
+    0,
+  );
   const netProfit = totalEarnings - totalFuelCost;
   const totalHours = filteredShifts.reduce((sum, s) => sum + s.hoursWorked, 0);
   const totalMileage = filteredShifts.reduce((sum, s) => sum + s.mileage, 0);
@@ -101,4 +117,37 @@ function filterShiftsByPeriod(shifts: Shift[], period: Period): Shift[] {
     const shiftDate = new Date(shift.date);
     return isAfter(shiftDate, startDate);
   });
+}
+
+export function groupShiftsByDay(shifts: Shift[], period: Period): DailyData[] {
+  const filteredShifts = filterShiftsByPeriod(shifts, period);
+
+  const grouped = new Map<string, DailyData>();
+
+  filteredShifts.forEach((shift) => {
+    const dateKey = shift.date;
+
+    if (!grouped.has(dateKey)) {
+      grouped.set(dateKey, {
+        date: format(new Date(shift.date), 'dd.MM'),
+        fullDate: shift.date,
+        earnings: 0,
+        netProfit: 0,
+        orders: 0,
+        mileage: 0,
+        hours: 0,
+      });
+    }
+
+    const dayData = grouped.get(dateKey)!;
+    dayData.earnings += shift.earnings;
+    dayData.netProfit += shift.netProfit || 0;
+    dayData.orders += shift.ordersCount;
+    dayData.mileage += shift.mileage;
+    dayData.hours += shift.hoursWorked;
+  });
+
+  return Array.from(grouped.values()).sort((a, b) =>
+    a.fullDate.localeCompare(b.fullDate),
+  );
 }

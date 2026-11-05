@@ -1,8 +1,16 @@
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
-import { calculateMetrics, Period } from '../utils/stats';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  Dimensions,
+} from 'react-native';
+import { calculateMetrics, groupShiftsByDay, Period } from '../utils/stats';
 import { useShifts } from '../hooks/useShifts';
 import { useMemo, useState } from 'react';
 import { StatsCard } from '../components/StatsCard';
+import { BarChart } from 'react-native-chart-kit';
 
 const PERIODS: { key: Period; label: string }[] = [
   { key: 'week', label: 'Неделя' },
@@ -19,6 +27,24 @@ export default function StatsScreen() {
   const metrics = useMemo(() => {
     return calculateMetrics(shifts, period);
   }, [shifts, period]);
+
+  const dailyData = useMemo(() => {
+    return groupShiftsByDay(shifts, period);
+  }, [shifts, period]);
+
+  const chartData = useMemo(
+    () => ({
+      labels: dailyData.map((d) => d.date),
+      datasets: [
+        {
+          data: dailyData.length > 0 ? dailyData.map((d) => d.earnings) : [0],
+        },
+      ],
+    }),
+    [dailyData],
+  );
+
+  const screenWidth = Dimensions.get('window').width - 48;
 
   return (
     <ScrollView style={styles.container}>
@@ -123,6 +149,42 @@ export default function StatsScreen() {
           color="#007AFF"
         />
       </View>
+      {/* график заработка */}
+      <Text style={styles.sectionTitle}>Заработок по дням</Text>
+      <View style={styles.chartContainer}>
+        {dailyData.length > 0 ? (
+          <BarChart
+            data={chartData}
+            width={screenWidth}
+            height={220}
+            yAxisLabel=""
+            yAxisSuffix="₽"
+            fromZero
+            showValuesOnTopOfBars={false}
+            chartConfig={{
+              backgroundColor: '#f5f5f5',
+              backgroundGradientFrom: '#f5f5f5',
+              backgroundGradientTo: '#f5f5f5',
+              color: (opacity = 1) => `rgba(0, 122, 255, ${opacity})`,
+              labelColor: (opacity = 1) => `rgba(102, 102, 102, ${opacity})`,
+              propsForDots: {
+                r: '0',
+              },
+              propsForBackgroundLines: {
+                strokeDasharray: '',
+                stroke: '#e0e0e0',
+              },
+            }}
+            style={styles.chart}
+          />
+        ) : (
+          <View style={styles.emptyChart}>
+            <Text style={styles.emptyChartText}>
+              Нет данных за выбранный период
+            </Text>
+          </View>
+        )}
+      </View>
     </ScrollView>
   );
 }
@@ -168,5 +230,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     marginHorizontal: -4,
+  },
+  chartContainer: {
+    backgroundColor: '#f5f5f5',
+    borderRadius: 12,
+    padding: 8,
+    marginBottom: 16,
+    alignItems: 'center',
+  },
+  chart: {
+    borderRadius: 12,
+  },
+  emptyChart: {
+    height: 220,
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+  },
+  emptyChartText: {
+    fontSize: 14,
+    color: '#999',
   },
 });
