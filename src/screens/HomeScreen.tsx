@@ -74,6 +74,17 @@ export default function HomeScreen() {
     );
   };
 
+  const handleDeleteShift = (id: number) => {
+    Alert.alert('Удалить смену?', 'Это действие нельзя отменить. Вы уверены?', [
+      { text: 'Отмена', style: 'cancel' },
+      {
+        text: 'Удалить',
+        style: 'destructive',
+        onPress: () => deleteShift(id),
+      },
+    ]);
+  };
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -128,7 +139,7 @@ export default function HomeScreen() {
                 <Text style={styles.shiftDate}>
                   {format(new Date(item.date), 'dd MMMM yyyy', { locale: ru })}
                 </Text>
-                <Pressable onPress={() => deleteShift(item.id)}>
+                <Pressable onPress={() => handleDeleteShift(item.id)}>
                   <Text style={styles.deleteButton}>✕</Text>
                 </Pressable>
               </View>
