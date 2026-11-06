@@ -1,5 +1,6 @@
 import { format, isAfter, startOfDay, subDays } from 'date-fns';
 import { Shift } from '../types';
+import { ru } from 'date-fns/locale';
 
 export type Period = 'week' | 'month' | 'quarter' | 'year' | 'all';
 
@@ -29,6 +30,15 @@ export interface ShiftMetrics {
   avgShiftDuration: number;
   totalMileage: number;
   totalOrders: number;
+}
+
+export interface AggregatedData {
+  label: string; // подпись для оси X
+  earnings: number;
+  netProfit: number;
+  orders: number;
+  mileage: number;
+  hours: number;
 }
 
 export function calculateMetrics(
@@ -150,4 +160,76 @@ export function groupShiftsByDay(shifts: Shift[], period: Period): DailyData[] {
   return Array.from(grouped.values()).sort((a, b) =>
     a.fullDate.localeCompare(b.fullDate),
   );
+}
+
+function getAggregationInterval(
+  period: Period,
+): 'day' | 'week' | 'month' | 'year' {
+  switch (period) {
+    case 'week':
+      return 'day'; // по дням (7 точек)
+    case 'month':
+      return 'week'; // по неделям (4-5 точек)
+    case 'quarter':
+    case 'year':
+      return 'month'; // по месяцам (3-12 точек)
+    case 'all':
+      return 'year'; // по годам
+  }
+}
+
+export function aggregateShiftsByPeriod(
+  shifts: Shift[],
+  period: Period,
+): AggregatedData[] {
+  const filteredShifts = filterShiftsByPeriod(shifts, period);
+  const interval = getAggregationInterval(period);
+
+  if (filteredShifts.length === 0) return [];
+
+  const grouped = new Map<string, AggregatedData>();
+
+  filteredShifts.forEach((shift) => {
+    const date = new Date(shift.date);
+    let key: string;
+    let label: string;
+
+    if (interval === 'day') {
+      key = shift.date;
+      label = format(date, 'dd.MM');
+    } else if (interval === 'week') {
+      const weekStart = new Date(date);
+      weekStart.setDate(date.getDate() - date.getDay() + 1);
+      key = format(weekStart, 'yyyy-ww');
+      label = format(weekStart, 'dd.MM');
+    } else if (interval === 'month') {
+      key = format(date, 'yyyy-MM');
+      label = format(date, 'MMM', { locale: ru });
+    } else {
+      key = format(date, 'yyyy');
+      label = format(date, 'yyyy');
+    }
+
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        label,
+        earnings: 0,
+        netProfit: 0,
+        orders: 0,
+        mileage: 0,
+        hours: 0,
+      });
+    }
+
+    const data = grouped.get(key)!;
+    data.earnings += shift.earnings;
+    data.netProfit += shift.netProfit || 0;
+    data.orders += shift.ordersCount;
+    data.mileage += shift.mileage;
+    data.hours += shift.hoursWorked;
+  });
+
+  return Array.from(grouped.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([_, data]) => data);
 }

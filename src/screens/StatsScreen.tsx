@@ -6,11 +6,15 @@ import {
   Pressable,
   Dimensions,
 } from 'react-native';
-import { calculateMetrics, groupShiftsByDay, Period } from '../utils/stats';
+import {
+  calculateMetrics,
+  aggregateShiftsByPeriod,
+  Period,
+} from '../utils/stats';
 import { useShifts } from '../hooks/useShifts';
 import { useMemo, useState } from 'react';
 import { StatsCard } from '../components/StatsCard';
-import { BarChart } from 'react-native-chart-kit';
+import { BarChart, LineChart } from 'react-native-chart-kit';
 
 const PERIODS: { key: Period; label: string }[] = [
   { key: 'week', label: 'Неделя' },
@@ -20,31 +24,153 @@ const PERIODS: { key: Period; label: string }[] = [
   { key: 'all', label: 'Всё' },
 ];
 
+const CHART_TYPES = [
+  { key: 'earnings', label: 'Заработок' },
+  { key: 'orders', label: 'Заказы' },
+  { key: 'mileage', label: 'Пробег' },
+  { key: 'efficiency', label: 'Эффект' },
+] as const;
+
+type ChartType = (typeof CHART_TYPES)[number]['key'];
+
+// ограничение точек в графике
+const MAX_CHART_POINTS = 12;
+
 export default function StatsScreen() {
   const { shifts } = useShifts();
   const [period, setPeriod] = useState<Period>('month');
+  const [chartType, setChartType] = useState<ChartType>('earnings');
 
   const metrics = useMemo(() => {
     return calculateMetrics(shifts, period);
   }, [shifts, period]);
 
-  const dailyData = useMemo(() => {
-    return groupShiftsByDay(shifts, period);
-  }, [shifts, period]);
-
-  const chartData = useMemo(
-    () => ({
-      labels: dailyData.map((d) => d.date),
-      datasets: [
-        {
-          data: dailyData.length > 0 ? dailyData.map((d) => d.earnings) : [0],
-        },
-      ],
-    }),
-    [dailyData],
+  const aggregatedData = useMemo(
+    () => aggregateShiftsByPeriod(shifts, period),
+    [shifts, period],
   );
 
   const screenWidth = Dimensions.get('window').width - 48;
+
+  const chartData = useMemo(() => {
+    const labels = aggregatedData.map((d) => d.label);
+
+    switch (chartType) {
+      case 'earnings':
+        return {
+          labels,
+          datasets: [
+            {
+              data:
+                aggregatedData.length > 0
+                  ? aggregatedData.map((d) => Math.round(d.earnings))
+                  : [0],
+            },
+          ],
+        };
+      case 'orders':
+        return {
+          labels,
+          datasets: [
+            {
+              data:
+                aggregatedData.length > 0
+                  ? aggregatedData.map((d) => Math.round(d.orders))
+                  : [0],
+            },
+          ],
+        };
+      case 'mileage':
+        return {
+          labels,
+          datasets: [
+            {
+              data:
+                aggregatedData.length > 0
+                  ? aggregatedData.map((d) => Math.round(d.mileage))
+                  : [0],
+            },
+          ],
+        };
+      case 'efficiency':
+        return {
+          labels,
+          datasets: [
+            {
+              data:
+                aggregatedData.length > 0
+                  ? aggregatedData.map((d) =>
+                      d.hours > 0 ? Math.round(d.netProfit / d.hours) : 0,
+                    )
+                  : [0],
+            },
+          ],
+        };
+    }
+  }, [aggregatedData, chartType]);
+
+  const getChartConfig = () => ({
+    backgroundColor: '#f5f5f5',
+    backgroundGradientFrom: '#f5f5f5',
+    backgroundGradientTo: '#f5f5f5',
+    color: (opacity = 1) => `rgba(0, 122, 255, ${opacity})`,
+    labelColor: (opacity = 1) => `rgba(102, 102, 102, ${opacity})`,
+    propsForDots: { r: '4' },
+    propsForBackgroundLines: {
+      strokeDasharray: '',
+      stroke: '#e0e0e0',
+    },
+    formatYLabel: (label: string) => {
+      const num = parseFloat(label);
+      if (isNaN(num)) return label;
+      return Math.round(num).toString();
+    },
+    decimalCount: 0,
+    decimalPrecision: 0,
+  });
+
+  const getYAxisSuffix = () => {
+    switch (chartType) {
+      case 'earnings':
+      case 'efficiency':
+        return '₽';
+      case 'orders':
+        return '';
+      case 'mileage':
+        return 'км';
+    }
+  };
+
+  const renderChart = () => {
+    if (aggregatedData.length === 0) {
+      return (
+        <View style={styles.emptyChart}>
+          <Text style={styles.emptyChartText}>
+            Нет данных за выбранный период
+          </Text>
+        </View>
+      );
+    }
+
+    const commonProps = {
+      data: chartData,
+      width: screenWidth,
+      height: 220,
+      yAxisLabel: '',
+      yAxisSuffix: getYAxisSuffix(),
+      fromZero: true,
+      chartConfig: getChartConfig(),
+      style: styles.chart,
+    };
+
+    // BarChart для заработка и пробега
+    if (chartType === 'earnings' || chartType === 'mileage') {
+      return <BarChart {...commonProps} />;
+    }
+
+    // LineChart для заказов и эффективности
+    return <LineChart {...commonProps} bezier />;
+  };
 
   return (
     <ScrollView style={styles.container}>
@@ -70,6 +196,30 @@ export default function StatsScreen() {
           </Pressable>
         ))}
       </View>
+      {/* свитчеры графиков */}
+      <View style={styles.chartTabs}>
+        {CHART_TYPES.map((ct) => (
+          <Pressable
+            key={ct.key}
+            style={[
+              styles.chartTab,
+              chartType === ct.key && styles.chartTabActive,
+            ]}
+            onPress={() => setChartType(ct.key)}
+          >
+            <Text
+              style={[
+                styles.chartTabText,
+                chartType === ct.key && styles.chartTabTextActive,
+              ]}
+            >
+              {ct.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      {/* график */}
+      <View style={styles.chartContainer}>{renderChart()}</View>
       {/* финансы */}
       <Text style={styles.sectionTitle}>Финансы</Text>
       <View style={styles.cardsRow}>
@@ -149,42 +299,6 @@ export default function StatsScreen() {
           color="#007AFF"
         />
       </View>
-      {/* график заработка */}
-      <Text style={styles.sectionTitle}>Заработок по дням</Text>
-      <View style={styles.chartContainer}>
-        {dailyData.length > 0 ? (
-          <BarChart
-            data={chartData}
-            width={screenWidth}
-            height={220}
-            yAxisLabel=""
-            yAxisSuffix="₽"
-            fromZero
-            showValuesOnTopOfBars={false}
-            chartConfig={{
-              backgroundColor: '#f5f5f5',
-              backgroundGradientFrom: '#f5f5f5',
-              backgroundGradientTo: '#f5f5f5',
-              color: (opacity = 1) => `rgba(0, 122, 255, ${opacity})`,
-              labelColor: (opacity = 1) => `rgba(102, 102, 102, ${opacity})`,
-              propsForDots: {
-                r: '0',
-              },
-              propsForBackgroundLines: {
-                strokeDasharray: '',
-                stroke: '#e0e0e0',
-              },
-            }}
-            style={styles.chart}
-          />
-        ) : (
-          <View style={styles.emptyChart}>
-            <Text style={styles.emptyChartText}>
-              Нет данных за выбранный период
-            </Text>
-          </View>
-        )}
-      </View>
     </ScrollView>
   );
 }
@@ -237,6 +351,36 @@ const styles = StyleSheet.create({
     padding: 8,
     marginBottom: 16,
     alignItems: 'center',
+  },
+  chartTabs: {
+    flexDirection: 'row',
+    backgroundColor: '#f5f5f5',
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: 16,
+  },
+  chartTab: {
+    flex: 1,
+    padding: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  chartTabActive: {
+    backgroundColor: '#fff',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  chartTabText: {
+    fontSize: 11,
+    color: '#666',
+    fontWeight: '500',
+  },
+  chartTabTextActive: {
+    color: '#007AFF',
+    fontWeight: '600',
   },
   chart: {
     borderRadius: 12,
