@@ -16,6 +16,8 @@ import { useMemo, useState } from 'react';
 import { StatsCard } from '../components/StatsCard';
 import { BarChart, LineChart } from 'react-native-chart-kit';
 
+// TODO округления по оси Y в граффиках
+
 const PERIODS: { key: Period; label: string }[] = [
   { key: 'week', label: 'Неделя' },
   { key: 'month', label: 'Месяц' },
@@ -54,60 +56,48 @@ export default function StatsScreen() {
 
   const chartData = useMemo(() => {
     const labels = aggregatedData.map((d) => d.label);
+    let datasetsData: number[] = [0];
 
     switch (chartType) {
       case 'earnings':
-        return {
-          labels,
-          datasets: [
-            {
-              data:
-                aggregatedData.length > 0
-                  ? aggregatedData.map((d) => Math.round(d.earnings))
-                  : [0],
-            },
-          ],
-        };
+        datasetsData =
+          aggregatedData.length > 0
+            ? aggregatedData.map((d) => Math.round(d.earnings))
+            : [0];
+        break;
       case 'orders':
-        return {
-          labels,
-          datasets: [
-            {
-              data:
-                aggregatedData.length > 0
-                  ? aggregatedData.map((d) => Math.round(d.orders))
-                  : [0],
-            },
-          ],
-        };
+        datasetsData =
+          aggregatedData.length > 0
+            ? aggregatedData.map((d) => Math.round(d.orders))
+            : [0];
+        break;
       case 'mileage':
-        return {
-          labels,
-          datasets: [
-            {
-              data:
-                aggregatedData.length > 0
-                  ? aggregatedData.map((d) => Math.round(d.mileage))
-                  : [0],
-            },
-          ],
-        };
+        datasetsData =
+          aggregatedData.length > 0
+            ? aggregatedData.map((d) => Math.round(d.mileage))
+            : [0];
+        break;
       case 'efficiency':
-        return {
-          labels,
-          datasets: [
-            {
-              data:
-                aggregatedData.length > 0
-                  ? aggregatedData.map((d) =>
-                      d.hours > 0 ? Math.round(d.netProfit / d.hours) : 0,
-                    )
-                  : [0],
-            },
-          ],
-        };
+        datasetsData =
+          aggregatedData.length > 0
+            ? aggregatedData.map((d) =>
+                d.hours > 0 ? Math.round(d.netProfit / d.hours) : 0,
+              )
+            : [0];
+        break;
     }
-  }, [aggregatedData, chartType]);
+
+    // 🔍 ПРОВЕРКА: смотрим в консоль, какие именно числа уходят в график
+    console.log(
+      `[Chart Data] Type: ${chartType}, Period: ${period}`,
+      datasetsData,
+    );
+
+    return {
+      labels,
+      datasets: [{ data: datasetsData }],
+    };
+  }, [aggregatedData, chartType, period]);
 
   const getChartConfig = () => ({
     backgroundColor: '#f5f5f5',
@@ -120,13 +110,6 @@ export default function StatsScreen() {
       strokeDasharray: '',
       stroke: '#e0e0e0',
     },
-    formatYLabel: (label: string) => {
-      const num = parseFloat(label);
-      if (isNaN(num)) return label;
-      return Math.round(num).toString();
-    },
-    decimalCount: 0,
-    decimalPrecision: 0,
   });
 
   const getYAxisSuffix = () => {
@@ -152,13 +135,21 @@ export default function StatsScreen() {
       );
     }
 
+    const formatYLabel = (label: string) => {
+      const num = parseFloat(label);
+      if (isNaN(num)) return label;
+      return Math.round(num).toString() + getYAxisSuffix();
+    };
+
     const commonProps = {
       data: chartData,
       width: screenWidth,
       height: 220,
       yAxisLabel: '',
-      yAxisSuffix: getYAxisSuffix(),
+      yAxisSuffix: '',
       fromZero: true,
+      segments: 4,
+      formatYLabel: formatYLabel,
       chartConfig: getChartConfig(),
       style: styles.chart,
     };
