@@ -6,7 +6,7 @@ export async function seedTestData(): Promise<void> {
   const shiftsToInsert: ShiftInput[] = [];
   const today = new Date();
 
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 90; i++) {
     const date = new Date(today);
     date.setDate(date.getDate() - i);
 

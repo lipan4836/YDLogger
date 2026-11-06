@@ -92,3 +92,11 @@ export async function deleteShift(id: number): Promise<void> {
   const database = await getDatabase();
   await database.runAsync('DELETE FROM shifts WHERE id = ?', [id]);
 }
+
+export async function getLastShift(): Promise<Shift | null> {
+  const database = await getDatabase();
+  const result = await database.getFirstAsync<Shift>(
+    'SELECT * FROM shifts ORDER BY date DESC, id DESC LIMIT 1',
+  );
+  return result || null;
+}
