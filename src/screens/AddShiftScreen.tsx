@@ -7,15 +7,22 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useShifts } from '../hooks/useShifts';
 import { useEffect, useState } from 'react';
 import { DatePicker } from '../components/DatePicker';
-import { getLastShift } from '../db/database';
+import { getLastShift, getShiftById, updateShift } from '../db/database';
+import { RootStackParamList } from '../navigation/AppNavigator';
+
+type AddShiftRouteProp = RouteProp<RootStackParamList, 'AddShift'>;
 
 export default function AddShiftScreen() {
   const navigation = useNavigation();
-  const { addShift } = useShifts();
+  const route = useRoute<AddShiftRouteProp>();
+  const { addShift, refresh } = useShifts();
+
+  const shiftId = route.params?.shiftId;
+  const isEditing = !!shiftId;
 
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [mileage, setMileage] = useState('');
@@ -24,6 +31,39 @@ export default function AddShiftScreen() {
   const [fuelPrice, setFuelPrice] = useState('');
   const [earnings, setEarnings] = useState('');
   const [hoursWorked, setHoursWorked] = useState('');
+
+  useEffect(() => {
+    if (isEditing && shiftId) {
+      loadShiftData(shiftId);
+    } else {
+      loadDefaults();
+    }
+  }, [shiftId]);
+
+  const loadShiftData = async (id: number) => {
+    const shift = await getShiftById(id);
+    if (shift) {
+      setDate(shift.date);
+      setMileage(shift.mileage.toString());
+      setOrders(shift.ordersCount.toString());
+      setFuelConsumption(shift.fuelConsumption.toString());
+      setFuelPrice(shift.fuelPrice.toString());
+      setEarnings(shift.earnings.toString());
+      setHoursWorked(shift.hoursWorked.toString());
+    }
+  };
+
+  const loadDefaults = async () => {
+    const lastShift = await getLastShift();
+    if (lastShift) {
+      if (lastShift.fuelPrice > 0) {
+        setFuelPrice(lastShift.fuelPrice.toString());
+      }
+      if (lastShift.fuelConsumption > 0) {
+        setFuelConsumption(lastShift.fuelConsumption.toString());
+      }
+    }
+  };
 
   const handleSave = async () => {
     if (
@@ -38,7 +78,7 @@ export default function AddShiftScreen() {
       return;
     }
 
-    await addShift({
+    const shiftData = {
       date,
       mileage: Number(mileage),
       ordersCount: Number(orders),
@@ -46,27 +86,20 @@ export default function AddShiftScreen() {
       fuelPrice: Number(fuelPrice),
       earnings: Number(earnings),
       hoursWorked: Number(hoursWorked),
-    });
-
-    navigation.goBack();
-  };
-
-  useEffect(() => {
-    const loadDefaults = async () => {
-      const lastShift = await getLastShift();
-
-      if (lastShift) {
-        if (lastShift.fuelPrice > 0) {
-          setFuelPrice(lastShift.fuelPrice.toString());
-        }
-        if (lastShift.fuelConsumption > 0) {
-          setFuelConsumption(lastShift.fuelConsumption.toString());
-        }
-      }
     };
 
-    loadDefaults();
-  }, []);
+    try {
+      if (isEditing && shiftId) {
+        await updateShift(shiftId, shiftData);
+      } else {
+        await addShift(shiftData);
+      }
+      await refresh();
+      navigation.goBack();
+    } catch (error) {
+      Alert.alert('Ошибка', 'Не удалось сохранить смену');
+    }
+  };
 
   return (
     <ScrollView style={styles.container}>
@@ -127,7 +160,9 @@ export default function AddShiftScreen() {
       />
 
       <Pressable style={styles.button} onPress={handleSave}>
-        <Text style={styles.buttonText}>Сохранить</Text>
+        <Text style={styles.buttonText}>
+          {isEditing ? 'Сохранить изменения' : 'Сохранить'}
+        </Text>
       </Pressable>
     </ScrollView>
   );

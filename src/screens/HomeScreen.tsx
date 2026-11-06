@@ -139,9 +139,18 @@ export default function HomeScreen() {
                 <Text style={styles.shiftDate}>
                   {format(new Date(item.date), 'dd MMMM yyyy', { locale: ru })}
                 </Text>
-                <Pressable onPress={() => handleDeleteShift(item.id)}>
-                  <Text style={styles.deleteButton}>✕</Text>
-                </Pressable>
+                <View style={styles.actionButtons}>
+                  <Pressable
+                    onPress={() =>
+                      navigation.navigate('AddShift', { shiftId: item.id })
+                    }
+                  >
+                    <Text style={styles.editButton}>✏️</Text>
+                  </Pressable>
+                  <Pressable onPress={() => handleDeleteShift(item.id)}>
+                    <Text style={styles.deleteButton}>✕</Text>
+                  </Pressable>
+                </View>
               </View>
               <View style={styles.shiftStats}>
                 <Text style={styles.detailText}>🚗 {item.mileage} км</Text>
@@ -229,5 +238,12 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 14,
     fontWeight: '600',
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  editButton: {
+    fontSize: 18,
   },
 });
