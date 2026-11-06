@@ -100,3 +100,41 @@ export async function getLastShift(): Promise<Shift | null> {
   );
   return result || null;
 }
+
+export async function updateShift(
+  id: number,
+  shift: ShiftInput,
+): Promise<void> {
+  const database = await getDatabase();
+
+  const fuelLiters = (shift.mileage * shift.fuelConsumption) / 100;
+  const fuelCost = fuelLiters * shift.fuelPrice;
+
+  await database.runAsync(
+    `UPDATE shifts 
+     SET date = ?, mileage = ?, ordersCount = ?, fuelConsumption = ?, fuelPrice = ?, 
+         earnings = ?, hoursWorked = ?, fuelCost = ?, notes = ?
+     WHERE id = ?`,
+    [
+      shift.date,
+      shift.mileage,
+      shift.ordersCount,
+      shift.fuelConsumption,
+      shift.fuelPrice,
+      shift.earnings,
+      shift.hoursWorked,
+      fuelCost,
+      shift.notes || null,
+      id,
+    ],
+  );
+}
+
+export async function getShiftById(id: number): Promise<Shift | null> {
+  const database = await getDatabase();
+  const result = await database.getFirstAsync<Shift>(
+    'SELECT * FROM shifts WHERE id = ?',
+    [id]
+  );
+  return result || null;
+}

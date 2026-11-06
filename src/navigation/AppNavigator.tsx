@@ -6,7 +6,7 @@ import StatsScreen from '../screens/StatsScreen';
 
 export type RootStackParamList = {
   Home: undefined;
-  AddShift: undefined;
+  AddShift: { shiftId?: number } | undefined;
   Stats: undefined;
 };
 
