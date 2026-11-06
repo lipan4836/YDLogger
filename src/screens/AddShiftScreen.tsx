@@ -9,8 +9,9 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useShifts } from '../hooks/useShifts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DatePicker } from '../components/DatePicker';
+import { getLastShift } from '../db/database';
 
 export default function AddShiftScreen() {
   const navigation = useNavigation();
@@ -49,6 +50,23 @@ export default function AddShiftScreen() {
 
     navigation.goBack();
   };
+
+  useEffect(() => {
+    const loadDefaults = async () => {
+      const lastShift = await getLastShift();
+
+      if (lastShift) {
+        if (lastShift.fuelPrice > 0) {
+          setFuelPrice(lastShift.fuelPrice.toString());
+        }
+        if (lastShift.fuelConsumption > 0) {
+          setFuelConsumption(lastShift.fuelConsumption.toString());
+        }
+      }
+    };
+
+    loadDefaults();
+  }, []);
 
   return (
     <ScrollView style={styles.container}>
