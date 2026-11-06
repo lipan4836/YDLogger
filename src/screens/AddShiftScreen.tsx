@@ -10,6 +10,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useShifts } from '../hooks/useShifts';
 import { useState } from 'react';
+import { DatePicker } from '../components/DatePicker';
 
 export default function AddShiftScreen() {
   const navigation = useNavigation();
@@ -51,13 +52,7 @@ export default function AddShiftScreen() {
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.label}>Дата</Text>
-      <TextInput
-        style={styles.input}
-        value={date}
-        onChangeText={setDate}
-        placeholder="YYYY-MM-DD"
-      />
+      <DatePicker label="Дата" value={date} onChange={setDate} />
 
       <Text style={styles.label}>Пробег(км)</Text>
       <TextInput
