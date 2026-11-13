@@ -108,6 +108,12 @@ export default function HomeScreen() {
         >
           <Text style={styles.buttonText}>Статистика</Text>
         </Pressable>
+        <Pressable
+          style={[styles.button, styles.backupButton]}
+          onPress={() => navigation.navigate('Backup')}
+        >
+          <Text style={styles.buttonText}>💾</Text>
+        </Pressable>
       </View>
 
       {__DEV__ && (
@@ -245,5 +251,9 @@ const styles = StyleSheet.create({
   },
   editButton: {
     fontSize: 18,
+  },
+  backupButton: {
+    backgroundColor: '#8E8E93',
+    flex: 0.3,
   },
 });
