@@ -28,7 +28,7 @@ export async function exportBackup(): Promise<void> {
   const fileName = `ydlogger-backup-${new Date().toISOString().split('T')[0]}.json`;
   const file = new File(Paths.document, fileName);
 
-  file.write(jsonString);
+  await file.write(jsonString);
 
   await Sharing.shareAsync(file.uri, {
     mimeType: 'application/json',
