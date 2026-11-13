@@ -17,6 +17,7 @@ import { useMemo, useState } from 'react';
 import { StatsCard } from '../components/StatsCard';
 import { BarChart, LineChart } from 'react-native-chart-kit';
 import { TopDays } from '../components/TopDays';
+import { ActivityCalendar } from '../components/ActivityCalendar';
 
 // TODO округления по оси Y в граффиках
 
@@ -209,6 +210,8 @@ export default function StatsScreen() {
       </View>
       {/* график */}
       <View style={styles.chartContainer}>{renderChart()}</View>
+      {/* календарь активности */}
+      <ActivityCalendar shifts={shifts} period={period} />
       {/* финансы */}
       <Text style={styles.sectionTitle}>Финансы</Text>
       <View style={styles.cardsRow}>
