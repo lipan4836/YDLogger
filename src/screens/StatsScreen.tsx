@@ -10,11 +10,13 @@ import {
   calculateMetrics,
   aggregateShiftsByPeriod,
   Period,
+  getTopDays,
 } from '../utils/stats';
 import { useShifts } from '../hooks/useShifts';
 import { useMemo, useState } from 'react';
 import { StatsCard } from '../components/StatsCard';
 import { BarChart, LineChart } from 'react-native-chart-kit';
+import { TopDays } from '../components/TopDays';
 
 // TODO округления по оси Y в граффиках
 
@@ -52,6 +54,8 @@ export default function StatsScreen() {
     [shifts, period],
   );
 
+  const topDays = useMemo(() => getTopDays(shifts, period), [shifts, period]);
+
   const screenWidth = Dimensions.get('window').width - 48;
 
   const chartData = useMemo(() => {
@@ -86,12 +90,6 @@ export default function StatsScreen() {
             : [0];
         break;
     }
-
-    // 🔍 ПРОВЕРКА: смотрим в консоль, какие именно числа уходят в график
-    console.log(
-      `[Chart Data] Type: ${chartType}, Period: ${period}`,
-      datasetsData,
-    );
 
     return {
       labels,
@@ -290,6 +288,12 @@ export default function StatsScreen() {
           color="#007AFF"
         />
       </View>
+      <TopDays
+        bestEarnings={topDays.bestEarnings}
+        bestOrders={topDays.bestOrders}
+        bestHours={topDays.bestHours}
+        bestMileage={topDays.bestMileage}
+      />
     </ScrollView>
   );
 }

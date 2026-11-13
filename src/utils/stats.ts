@@ -4,6 +4,13 @@ import { ru } from 'date-fns/locale';
 
 export type Period = 'week' | 'month' | 'quarter' | 'year' | 'all';
 
+export interface TopDays {
+  bestEarnings: Shift | null;
+  bestOrders: Shift | null;
+  bestHours: Shift | null;
+  bestMileage: Shift | null;
+}
+
 export interface DailyData {
   date: string; // dd.mm
   fullDate: string; // iso
@@ -232,4 +239,35 @@ export function aggregateShiftsByPeriod(
   return Array.from(grouped.entries())
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([_, data]) => data);
+}
+
+export function getTopDays(shifts: Shift[], period: Period): TopDays {
+  const filteredShifts = filterShiftsByPeriod(shifts, period);
+
+  if (filteredShifts.length === 0) {
+    return {
+      bestEarnings: null,
+      bestOrders: null,
+      bestHours: null,
+      bestMileage: null,
+    };
+  }
+
+  const bestEarnings = filteredShifts.reduce((best, current) =>
+    current.earnings > best.earnings ? current : best,
+  );
+
+  const bestOrders = filteredShifts.reduce((best, current) =>
+    current.ordersCount > best.ordersCount ? current : best,
+  );
+
+  const bestHours = filteredShifts.reduce((best, current) =>
+    current.hoursWorked > best.hoursWorked ? current : best,
+  );
+
+  const bestMileage = filteredShifts.reduce((best, current) =>
+    current.mileage > best.mileage ? current : best,
+  );
+
+  return { bestEarnings, bestOrders, bestHours, bestMileage };
 }
