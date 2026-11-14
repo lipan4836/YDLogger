@@ -24,7 +24,13 @@
     "plugins": [
       "expo-sqlite",
       "@react-native-community/datetimepicker",
-      "expo-sharing"
+      "expo-sharing",
+      "@react-native-vector-icons/ionicons"
+    ],
+    "fonts": [
+      {
+        "Ionicons": "node_modules/@react-native-vector-icons/dist/fonts/Ionicons.ttf"
+      }
     ]
   }
 }
