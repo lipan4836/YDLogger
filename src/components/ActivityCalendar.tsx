@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Shift } from '../types';
 import { Period } from '../utils/stats';
 import { eachDayOfInterval, format, getDay, subDays } from 'date-fns';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, ScrollView, Text, StyleSheet } from 'react-native';
 
 interface ActivityCalendarProps {
   shifts: Shift[];
@@ -73,7 +73,11 @@ export function ActivityCalendar({ shifts, period }: ActivityCalendarProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Календарь активности</Text>
-      <View style={styles.calendar}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
         {weeks.map((week, weekIndex) => (
           <View key={weekIndex} style={styles.weekColumn}>
             {week.map((day) => (
@@ -84,7 +88,7 @@ export function ActivityCalendar({ shifts, period }: ActivityCalendarProps) {
             ))}
           </View>
         ))}
-      </View>
+      </ScrollView>
       <View style={styles.legend}>
         <Text style={styles.legendText}>0₽</Text>
         {COLOR_LEVELS.map((level, index) => (
@@ -107,6 +111,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 12,
+  },
+  scrollContent: {
+    paddingRight: 16,
   },
   calendar: {
     flexDirection: 'row',
