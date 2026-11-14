@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { Shift } from '../types';
+import Ionicons from '@react-native-vector-icons/ionicons';
 
 interface TopDaysProps {
   bestEarnings: Shift | null;
@@ -10,7 +11,15 @@ interface TopDaysProps {
   bestMileage: Shift | null;
 }
 
-export function TopDays({bestEarnings,bestHours,bestMileage,bestOrders}: TopDaysProps) {
+const ICON_COLOR = '#007AFF';
+const ICON_SIZE = 20;
+
+export function TopDays({
+  bestEarnings,
+  bestHours,
+  bestMileage,
+  bestOrders,
+}: TopDaysProps) {
   if (!bestEarnings && !bestOrders && !bestHours && !bestMileage) {
     return null;
   }
@@ -18,20 +27,34 @@ export function TopDays({bestEarnings,bestHours,bestMileage,bestOrders}: TopDays
   return (
     <View style={styles.container}>
       <Text style={styles.title}>🏆 Топ-дни</Text>
-      
+
       {bestEarnings && (
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>💰 Лучший заработок</Text>
-          <Text style={styles.cardValue}>{bestEarnings.earnings.toLocaleString()} ₽</Text>
+          <View style={styles.cardTitleRow}>
+            <Ionicons
+              name="wallet-outline"
+              size={ICON_SIZE}
+              color={ICON_COLOR}
+            />
+            <Text style={styles.cardTitle}>Лучший заработок</Text>
+          </View>
+          <Text style={styles.cardValue}>
+            {bestEarnings.earnings.toLocaleString()} ₽
+          </Text>
           <Text style={styles.cardDate}>
-            {format(new Date(bestEarnings.date), 'dd MMMM yyyy', { locale: ru })}
+            {format(new Date(bestEarnings.date), 'dd MMMM yyyy', {
+              locale: ru,
+            })}
           </Text>
         </View>
       )}
 
       {bestOrders && (
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>📦 Больше всего заказов</Text>
+          <View style={styles.cardTitleRow}>
+            <Ionicons name="cube-outline" size={ICON_SIZE} color={ICON_COLOR} />
+            <Text style={styles.cardTitle}>Больше всего заказов</Text>
+          </View>
           <Text style={styles.cardValue}>{bestOrders.ordersCount} заказов</Text>
           <Text style={styles.cardDate}>
             {format(new Date(bestOrders.date), 'dd MMMM yyyy', { locale: ru })}
@@ -41,7 +64,14 @@ export function TopDays({bestEarnings,bestHours,bestMileage,bestOrders}: TopDays
 
       {bestHours && (
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>⏱️ Самая длинная смена</Text>
+          <View style={styles.cardTitleRow}>
+            <Ionicons
+              name="timer-outline"
+              size={ICON_SIZE}
+              color={ICON_COLOR}
+            />
+            <Text style={styles.cardTitle}>Самая длинная смена</Text>
+          </View>
           <Text style={styles.cardValue}>{bestHours.hoursWorked} ч</Text>
           <Text style={styles.cardDate}>
             {format(new Date(bestHours.date), 'dd MMMM yyyy', { locale: ru })}
@@ -51,7 +81,14 @@ export function TopDays({bestEarnings,bestHours,bestMileage,bestOrders}: TopDays
 
       {bestMileage && (
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>🚗 Самый большой пробег</Text>
+          <View style={styles.cardTitleRow}>
+            <Ionicons
+              name="car-sport-outline"
+              size={ICON_SIZE}
+              color={ICON_COLOR}
+            />
+            <Text style={styles.cardTitle}>Самый большой пробег</Text>
+          </View>
           <Text style={styles.cardValue}>{bestMileage.mileage} км</Text>
           <Text style={styles.cardDate}>
             {format(new Date(bestMileage.date), 'dd MMMM yyyy', { locale: ru })}
@@ -77,10 +114,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 12,
   },
+  cardTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
   cardTitle: {
     fontSize: 14,
     color: '#666',
-    marginBottom: 4,
+    marginLeft: 8,
   },
   cardValue: {
     fontSize: 24,

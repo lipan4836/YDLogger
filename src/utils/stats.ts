@@ -48,6 +48,17 @@ export interface AggregatedData {
   hours: number;
 }
 
+export interface PeriodComparison {
+  current: ShiftMetrics;
+  previous: ShiftMetrics;
+  changes: {
+    earnings: number; // % изменения
+    orders: number;
+    hours: number;
+    mileage: number;
+  };
+}
+
 export function calculateMetrics(
   shifts: Shift[],
   period: Period,
@@ -270,4 +281,78 @@ export function getTopDays(shifts: Shift[], period: Period): TopDays {
   );
 
   return { bestEarnings, bestOrders, bestHours, bestMileage };
+}
+
+export function getPeriodComparison(
+  shifts: Shift[],
+  period: Period,
+): PeriodComparison | null {
+  if (period === null) return null;
+
+  const now = new Date();
+  let currentStart: Date;
+  let currentEnd: Date;
+  let previousStart: Date;
+  let previousEnd: Date;
+
+  switch (period) {
+    case 'week':
+      currentEnd = now;
+      currentStart = subDays(now, 7);
+      previousEnd = currentStart;
+      previousStart = subDays(currentStart, 7);
+      break;
+    case 'month':
+      currentEnd = now;
+      currentStart = subDays(now, 30);
+      previousEnd = currentStart;
+      previousStart = subDays(currentStart, 30);
+      break;
+    case 'quarter':
+      currentEnd = now;
+      currentStart = subDays(now, 90);
+      previousEnd = currentStart;
+      previousStart = subDays(currentStart, 90);
+      break;
+    case 'year':
+      currentEnd = now;
+      currentStart = subDays(now, 365);
+      previousEnd = currentStart;
+      previousStart = subDays(currentStart, 365);
+      break;
+    default:
+      return null;
+  }
+
+  const currentShifts = shifts.filter((shift) => {
+    const shiftDate = new Date(shift.date);
+    return shiftDate >= currentStart && shiftDate <= currentEnd;
+  });
+
+  const previousShifts = shifts.filter((shift) => {
+    const shiftDate = new Date(shift.date);
+    return shiftDate >= previousStart && shiftDate <= previousEnd;
+  });
+
+  const current = calculateMetrics(currentShifts, 'all');
+  const previous = calculateMetrics(previousShifts, 'all');
+
+  const calculateChange = (
+    currentValue: number,
+    previousValue: number,
+  ): number => {
+    if (previousValue === 0) return currentValue > 0 ? 100 : 0;
+    return ((currentValue - previousValue) / previousValue) * 100;
+  };
+
+  return {
+    current,
+    previous,
+    changes: {
+      earnings: calculateChange(current.totalEarnings, previous.totalEarnings),
+      orders: calculateChange(current.totalOrders, previous.totalOrders),
+      hours: calculateChange(current.totalHours, previous.totalHours),
+      mileage: calculateChange(current.totalMileage, previous.totalMileage),
+    },
+  };
 }

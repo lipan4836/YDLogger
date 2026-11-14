@@ -11,6 +11,7 @@ import {
   aggregateShiftsByPeriod,
   Period,
   getTopDays,
+  getPeriodComparison,
 } from '../utils/stats';
 import { useShifts } from '../hooks/useShifts';
 import { useMemo, useState } from 'react';
@@ -18,6 +19,7 @@ import { StatsCard } from '../components/StatsCard';
 import { BarChart, LineChart } from 'react-native-chart-kit';
 import { TopDays } from '../components/TopDays';
 import { ActivityCalendar } from '../components/ActivityCalendar';
+import { PeriodComparison } from '../components/PeriodComparison';
 
 // TODO округления по оси Y в граффиках
 
@@ -162,6 +164,11 @@ export default function StatsScreen() {
     return <LineChart {...commonProps} bezier />;
   };
 
+  const comparison = useMemo(
+    () => getPeriodComparison(shifts, period),
+    [shifts, period],
+  );
+
   return (
     <ScrollView style={styles.container}>
       {/* свитчер периодов */}
@@ -212,6 +219,8 @@ export default function StatsScreen() {
       <View style={styles.chartContainer}>{renderChart()}</View>
       {/* календарь активности */}
       <ActivityCalendar shifts={shifts} period={period} />
+      {/* сравнение с прошлым периодом */}
+      <PeriodComparison comparison={comparison} />
       {/* финансы */}
       <Text style={styles.sectionTitle}>Финансы</Text>
       <View style={styles.cardsRow}>
