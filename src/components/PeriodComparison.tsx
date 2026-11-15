@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { PeriodComparison as PeriodComparisonType } from '../utils/stats';
+import { ICONS } from '../constants/icons';
 
 interface PeriodComparisonProps {
   comparison: PeriodComparisonType | null;
@@ -11,14 +12,17 @@ function formatPercent(value: number): string {
   return `${sign}${value.toFixed(0)}%`;
 }
 
+const ICON_COLOR = '#007AFF';
+const ICON_SIZE = 20;
+
 function getArrowIcon(value: number) {
   if (value > 0) {
-    return <Ionicons name="arrow-up" size={16} color="#34C759" />;
+    return <Ionicons name={ICONS.arrowUp} size={16} color="#34C759" />;
   }
   if (value < 0) {
-    return <Ionicons name="arrow-down" size={16} color="#FF3B30" />;
+    return <Ionicons name={ICONS.arrowDown} size={16} color="#FF3B30" />;
   }
-  return <Ionicons name="arrow-forward" size={16} color="#8E8E93" />;
+  return <Ionicons name={ICONS.arrowForward} size={16} color="#8E8E93" />;
 }
 
 function getColor(value: number): string {
@@ -34,10 +38,16 @@ export function PeriodComparison({ comparison }: PeriodComparisonProps) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Сравнение с прошлым периодом</Text>
+      <View style={styles.titleRow}>
+        <Ionicons name={ICONS.chart} size={20} color={ICON_COLOR} />
+        <Text style={styles.title}>Сравнение с прошлым периодом</Text>
+      </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>💰 Заработок</Text>
+        <View style={styles.labelContainer}>
+          <Ionicons name={ICONS.earnings} size={ICON_SIZE} color={ICON_COLOR} />
+          <Text style={styles.label}>Заработок</Text>
+        </View>
         <Text style={styles.value}>
           {Math.round(current.totalEarnings).toLocaleString()} ₽
         </Text>
@@ -50,7 +60,10 @@ export function PeriodComparison({ comparison }: PeriodComparisonProps) {
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>📦 Заказы</Text>
+        <View style={styles.labelContainer}>
+          <Ionicons name={ICONS.orders} size={ICON_SIZE} color={ICON_COLOR} />
+          <Text style={styles.label}>Заказы</Text>
+        </View>
         <Text style={styles.value}>{current.totalOrders}</Text>
         <View style={styles.arrowContainer}>
           {getArrowIcon(changes.orders)}
@@ -61,7 +74,10 @@ export function PeriodComparison({ comparison }: PeriodComparisonProps) {
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>⏱️ Часы</Text>
+        <View style={styles.labelContainer}>
+          <Ionicons name={ICONS.hours} size={ICON_SIZE} color={ICON_COLOR} />
+          <Text style={styles.label}>Часы</Text>
+        </View>
         <Text style={styles.value}>{current.totalHours.toFixed(1)} ч</Text>
         <View style={styles.arrowContainer}>
           {getArrowIcon(changes.hours)}
@@ -72,7 +88,10 @@ export function PeriodComparison({ comparison }: PeriodComparisonProps) {
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>🚗 Пробег</Text>
+        <View style={styles.labelContainer}>
+          <Ionicons name={ICONS.mileage} size={ICON_SIZE} color={ICON_COLOR} />
+          <Text style={styles.label}>Пробег</Text>
+        </View>
         <Text style={styles.value}>
           {Math.round(current.totalMileage).toLocaleString()} км
         </Text>
@@ -94,20 +113,30 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
   title: {
     fontSize: 16,
     fontWeight: '600',
-    marginBottom: 12,
+    marginLeft: 8,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 8,
   },
-  label: {
+  labelContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
     flex: 1,
+  },
+  label: {
     fontSize: 14,
     color: '#666',
+    marginLeft: 8,
   },
   value: {
     fontSize: 14,

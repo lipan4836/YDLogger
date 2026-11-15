@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { Shift } from '../types';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { ICONS } from '../constants/icons';
 
 interface TopDaysProps {
   bestEarnings: Shift | null;
@@ -26,13 +27,16 @@ export function TopDays({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>🏆 Топ-дни</Text>
+      <View style={styles.titleRow}>
+        <Ionicons name={ICONS.trophy} size={22} color={ICON_COLOR} />
+        <Text style={styles.title}>Топ-дни</Text>
+      </View>
 
       {bestEarnings && (
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
             <Ionicons
-              name="wallet-outline"
+              name={ICONS.earnings}
               size={ICON_SIZE}
               color={ICON_COLOR}
             />
@@ -52,7 +56,7 @@ export function TopDays({
       {bestOrders && (
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
-            <Ionicons name="cube-outline" size={ICON_SIZE} color={ICON_COLOR} />
+            <Ionicons name={ICONS.orders} size={ICON_SIZE} color={ICON_COLOR} />
             <Text style={styles.cardTitle}>Больше всего заказов</Text>
           </View>
           <Text style={styles.cardValue}>{bestOrders.ordersCount} заказов</Text>
@@ -65,11 +69,7 @@ export function TopDays({
       {bestHours && (
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
-            <Ionicons
-              name="timer-outline"
-              size={ICON_SIZE}
-              color={ICON_COLOR}
-            />
+            <Ionicons name={ICONS.hours} size={ICON_SIZE} color={ICON_COLOR} />
             <Text style={styles.cardTitle}>Самая длинная смена</Text>
           </View>
           <Text style={styles.cardValue}>{bestHours.hoursWorked} ч</Text>
@@ -83,7 +83,7 @@ export function TopDays({
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
             <Ionicons
-              name="car-sport-outline"
+              name={ICONS.mileage}
               size={ICON_SIZE}
               color={ICON_COLOR}
             />
@@ -103,10 +103,15 @@ const styles = StyleSheet.create({
   container: {
     marginTop: 16,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
   title: {
     fontSize: 18,
     fontWeight: '600',
-    marginBottom: 12,
+    marginLeft: 8,
   },
   card: {
     backgroundColor: '#f5f5f5',
