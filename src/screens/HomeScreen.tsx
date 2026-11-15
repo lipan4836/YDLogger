@@ -18,12 +18,14 @@ import { resetDatabase } from '../db/database';
 import { seedTestData } from '../utils/mockData';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { ICONS } from '../constants/icons';
+import { useSettings } from '../hooks/useSettings';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
 export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp>();
   const { shifts, loading, deleteShift, refresh } = useShifts();
+  const { settings } = useSettings();
 
   useFocusEffect(
     useCallback(() => {
@@ -154,24 +156,23 @@ export default function HomeScreen() {
                     }
                     style={styles.iconButton}
                   >
-                    {/* Заменили ✏️ на иконку */}
                     <Ionicons name={ICONS.edit} size={22} color="#007AFF" />
                   </Pressable>
                   <Pressable
                     onPress={() => handleDeleteShift(item.id)}
                     style={styles.iconButton}
                   >
-                    {/* Заменили ✕ на иконку */}
                     <Ionicons name={ICONS.delete} size={22} color="#FF3B30" />
                   </Pressable>
                 </View>
               </View>
               <View style={styles.shiftStats}>
-                {/* Заменили эмодзи в статистике на маленькие иконки */}
-                <View style={styles.statItem}>
-                  <Ionicons name={ICONS.mileage} size={14} color="#666" />
-                  <Text style={styles.detailText}>{item.mileage} км</Text>
-                </View>
+                {settings.courierType !== 'foot' && (
+                  <View style={styles.statItem}>
+                    <Ionicons name={ICONS.mileage} size={14} color="#666" />
+                    <Text style={styles.detailText}>{item.mileage} км</Text>
+                  </View>
+                )}
                 <View style={styles.statItem}>
                   <Ionicons name={ICONS.orders} size={14} color="#666" />
                   <Text style={styles.detailText}>{item.ordersCount}</Text>
@@ -186,6 +187,9 @@ export default function HomeScreen() {
                     {Math.round(item.netProfit || 0)}₽
                   </Text>
                 </View>
+                {item.notes ? (
+                  <Text style={styles.notesText}>{item.notes}</Text>
+                ) : null}
               </View>
             </View>
           )}
@@ -276,5 +280,14 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 14,
     fontWeight: '600',
+  },
+  notesText: {
+    marginTop: 10,
+    fontSize: 13,
+    color: '#888',
+    fontStyle: 'italic',
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+    paddingTop: 8,
   },
 });
