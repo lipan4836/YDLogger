@@ -65,8 +65,8 @@ export async function importBackup(content: string): Promise<number> {
 
   for (const shift of backup.shifts) {
     await database.runAsync(
-      `INSERT INTO shifts (id, date, mileage, ordersCount, fuelConsumption, fuelPrice, earnings, hoursWorked, fuelCost, notes, createdAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO shifts (id, date, mileage, ordersCount, fuelConsumption, fuelPrice, earnings, hoursWorked, fuelCost, rentalCost, notes, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         shift.id,
         shift.date,
@@ -77,6 +77,7 @@ export async function importBackup(content: string): Promise<number> {
         shift.earnings,
         shift.hoursWorked,
         shift.fuelCost || null,
+        shift.rentalCost || null,
         shift.notes || null,
         shift.createdAt,
       ],

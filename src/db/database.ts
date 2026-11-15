@@ -161,7 +161,11 @@ export async function getShiftById(id: number): Promise<Shift | null> {
     'SELECT * FROM shifts WHERE id = ?',
     [id],
   );
-  return result || null;
+   if (!result) return null;
+    return {
+      ...result,
+      netProfit: result.earnings - (result.fuelCost || 0) - (result.rentalCost || 0),
+    };
 }
 
 export async function getSetting(key: string): Promise<string | null> {
