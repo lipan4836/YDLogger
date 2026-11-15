@@ -16,6 +16,8 @@ import { ru } from 'date-fns/locale';
 import { useCallback } from 'react';
 import { resetDatabase } from '../db/database';
 import { seedTestData } from '../utils/mockData';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { ICONS } from '../constants/icons';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
@@ -112,7 +114,7 @@ export default function HomeScreen() {
           style={[styles.button, styles.backupButton]}
           onPress={() => navigation.navigate('Backup')}
         >
-          <Text style={styles.buttonText}>💾</Text>
+          <Ionicons name={ICONS.backup} size={22} color="#fff" />
         </Pressable>
       </View>
 
@@ -150,23 +152,40 @@ export default function HomeScreen() {
                     onPress={() =>
                       navigation.navigate('AddShift', { shiftId: item.id })
                     }
+                    style={styles.iconButton}
                   >
-                    <Text style={styles.editButton}>✏️</Text>
+                    {/* Заменили ✏️ на иконку */}
+                    <Ionicons name={ICONS.edit} size={22} color="#007AFF" />
                   </Pressable>
-                  <Pressable onPress={() => handleDeleteShift(item.id)}>
-                    <Text style={styles.deleteButton}>✕</Text>
+                  <Pressable
+                    onPress={() => handleDeleteShift(item.id)}
+                    style={styles.iconButton}
+                  >
+                    {/* Заменили ✕ на иконку */}
+                    <Ionicons name={ICONS.delete} size={22} color="#FF3B30" />
                   </Pressable>
                 </View>
               </View>
               <View style={styles.shiftStats}>
-                <Text style={styles.detailText}>🚗 {item.mileage} км</Text>
-                <Text style={styles.detailText}>
-                  📦 {item.ordersCount} заказов
-                </Text>
-                <Text style={styles.detailText}>⏱️ {item.hoursWorked}ч</Text>
-                <Text style={styles.detailText}>
-                  💰 {Math.round(item.netProfit || 0)}₽ / {item.earnings}₽
-                </Text>
+                {/* Заменили эмодзи в статистике на маленькие иконки */}
+                <View style={styles.statItem}>
+                  <Ionicons name={ICONS.mileage} size={14} color="#666" />
+                  <Text style={styles.detailText}>{item.mileage} км</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Ionicons name={ICONS.orders} size={14} color="#666" />
+                  <Text style={styles.detailText}>{item.ordersCount}</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Ionicons name={ICONS.hours} size={14} color="#666" />
+                  <Text style={styles.detailText}>{item.hoursWorked}ч</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Ionicons name={ICONS.earnings} size={14} color="#666" />
+                  <Text style={styles.detailText}>
+                    {Math.round(item.netProfit || 0)}₽
+                  </Text>
+                </View>
               </View>
             </View>
           )}
@@ -179,16 +198,21 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: '#fff' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  buttons: { flexDirection: 'row', gap: 8, marginBottom: 16 },
+  buttons: { flexDirection: 'row', gap: 8, marginBottom: 16, padding: 8 },
   button: {
     flex: 1,
     backgroundColor: '#007AFF',
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   secondaryButton: { backgroundColor: '#34C759' },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  backupButton: {
+    backgroundColor: '#8E8E93',
+    flex: 0.3,
+  },
+  buttonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   emptyText: { fontSize: 18, fontWeight: '600', marginBottom: 8 },
   emptySubtext: { fontSize: 14, color: '#666' },
   shiftCard: {
@@ -201,25 +225,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   shiftDate: { fontSize: 16, fontWeight: '600' },
-  deleteButton: { fontSize: 20, color: '#FF3B30' },
+  actionButtons: {
+    flexDirection: 'row',
+    gap: 16,
+  },
+  iconButton: {
+    padding: 4,
+  },
   shiftStats: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  shiftDetails: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginTop: 8,
-    paddingTop: 8,
+    justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: '#ddd',
+    borderTopColor: '#e0e0e0',
+    paddingTop: 12,
+  },
+  statItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   detailText: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#666',
+    fontWeight: '500',
   },
   devToolsContainer: {
     flexDirection: 'row',
@@ -235,25 +266,14 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
-    marginBottom: 16,
     borderWidth: 2,
     borderColor: '#FF6B00',
     borderStyle: 'dashed',
+    flex: 1,
   },
   devButtonText: {
     color: '#fff',
     fontSize: 14,
     fontWeight: '600',
-  },
-  actionButtons: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  editButton: {
-    fontSize: 18,
-  },
-  backupButton: {
-    backgroundColor: '#8E8E93',
-    flex: 0.3,
   },
 });
