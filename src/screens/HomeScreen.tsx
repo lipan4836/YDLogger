@@ -111,10 +111,10 @@ export default function HomeScreen() {
           <Text style={styles.buttonText}>Статистика</Text>
         </Pressable>
         <Pressable
-          style={[styles.button, styles.backupButton]}
-          onPress={() => navigation.navigate('Backup')}
+          style={[styles.button, styles.settingsButton]}
+          onPress={() => navigation.navigate('Settings')}
         >
-          <Ionicons name={ICONS.backup} size={22} color="#fff" />
+          <Ionicons name={ICONS.settings} size={22} color="#fff" />
         </Pressable>
       </View>
 
@@ -208,9 +208,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   secondaryButton: { backgroundColor: '#34C759' },
-  backupButton: {
+  settingsButton: {
     backgroundColor: '#8E8E93',
     flex: 0.3,
+    justifyContent: 'center',
   },
   buttonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   emptyText: { fontSize: 18, fontWeight: '600', marginBottom: 8 },

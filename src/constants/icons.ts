@@ -18,6 +18,7 @@ export const ICONS = {
   calendar: 'calendar-outline',
   backup: 'cloud-upload-outline',
   settings: 'settings-outline',
+  profile: 'person-outline',
 } as const;
 
 export type IconName = (typeof ICONS)[keyof typeof ICONS];
