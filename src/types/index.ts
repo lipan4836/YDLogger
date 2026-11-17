@@ -18,7 +18,7 @@ export interface Shift {
   hoursWorked: number;
   rentalCost: number; // аренда авто/вело за сутки
   fuelCost?: number;
-  notes?: string;
+  notes?: string | null;
   netProfit?: number; // earnings - fuelCost, чистая прибыль
 }
 
@@ -32,5 +32,5 @@ export interface ShiftInput {
   hoursWorked: number;
   fuelCost?: number;
   rentalCost?: number;
-  notes?: string;
+  notes?: string | null;
 }
