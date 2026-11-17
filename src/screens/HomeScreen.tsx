@@ -20,6 +20,7 @@ import { seedTestData } from '../utils/mockData';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { ICONS } from '../constants/icons';
 import { useSettings } from '../hooks/useSettings';
+import { WelcomeModal } from '../components/WelcomeModal';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
@@ -203,6 +204,7 @@ export default function HomeScreen() {
           )}
         />
       )}
+      <WelcomeModal />
     </View>
   );
 }
