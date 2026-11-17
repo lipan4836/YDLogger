@@ -94,7 +94,10 @@ export default function SettingsScreen() {
     ];
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ paddingBottom: 32 }}
+    >
       <View style={styles.section}>
         <View style={styles.sectionTitleRow}>
           <Ionicons name={ICONS.profile} size={ICON_SIZE} color={ICON_COLOR} />

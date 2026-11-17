@@ -178,7 +178,10 @@ export default function StatsScreen() {
   );
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ paddingBottom: 32 }}
+    >
       {/* свитчер периодов */}
       <View style={styles.periodSelector}>
         {PERIODS.map((p) => (
