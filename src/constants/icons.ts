@@ -19,6 +19,13 @@ export const ICONS = {
   backup: 'cloud-upload-outline',
   settings: 'settings-outline',
   profile: 'person-outline',
+
+  // === О приложении ===
+  info: 'information-circle-outline',
+  star: 'star-outline',
+  share: 'share-social-outline',
+  heart: 'heart-outline',
+  mail: 'mail-outline',
 } as const;
 
 export type IconName = (typeof ICONS)[keyof typeof ICONS];

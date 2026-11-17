@@ -15,11 +15,17 @@ import { useState } from 'react';
 import { CourierType, VehicleOwnership } from '../types';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { ICONS } from '../constants/icons';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/AppNavigator';
+import { useNavigation } from '@react-navigation/native';
 
 const ICON_COLOR = '#007AFF';
 const ICON_SIZE = 22;
 
+type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'About'>;
+
 export default function SettingsScreen() {
+  const navigation = useNavigation<NavigationProp>();
   const { refresh } = useShifts();
   const { settings, updateSettings } = useSettings();
   const [loading, setLoading] = useState(false);
@@ -94,7 +100,10 @@ export default function SettingsScreen() {
     ];
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ paddingBottom: 32 }}
+    >
       <View style={styles.section}>
         <View style={styles.sectionTitleRow}>
           <Ionicons name={ICONS.profile} size={ICON_SIZE} color={ICON_COLOR} />
@@ -214,6 +223,15 @@ export default function SettingsScreen() {
           случае переустановки приложения или смены устройства.
         </Text>
       </View>
+      <View style={styles.section}>
+        <Pressable
+          style={styles.aboutButton}
+          onPress={() => navigation.navigate('About')}
+        >
+          <Ionicons name={ICONS.info} size={22} color="#007AFF" />
+          <Text style={styles.aboutButtonText}>О приложении</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -318,5 +336,21 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     borderWidth: 1,
     borderColor: '#FFE08A',
+  },
+  aboutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#f5f5f5',
+    padding: 16,
+    borderRadius: 12,
+    gap: 10,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  aboutButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#007AFF',
   },
 });

@@ -150,6 +150,24 @@ export default function StatsScreen() {
       return Math.round(num).toString() + getYAxisSuffix();
     };
 
+    const baseConfig = {
+      backgroundColor: '#f5f5f5',
+      backgroundGradientFrom: '#f5f5f5',
+      backgroundGradientTo: '#f5f5f5',
+      color: (opacity = 1) => `rgba(0, 122, 255, ${opacity})`,
+      labelColor: (opacity = 1) => `rgba(102, 102, 102, ${opacity})`,
+      propsForDots: { r: '4' },
+      propsForBackgroundLines: {
+        strokeDasharray: '',
+        stroke: '#e0e0e0',
+      },
+    };
+
+    const barChartConfig = {
+      ...baseConfig,
+      formatYLabel,
+    };
+
     const commonProps = {
       data: chartData,
       width: screenWidth,
@@ -158,18 +176,21 @@ export default function StatsScreen() {
       yAxisSuffix: '',
       fromZero: true,
       segments: 4,
-      formatYLabel: formatYLabel,
-      chartConfig: getChartConfig(),
       style: styles.chart,
     };
 
-    // BarChart для заработка и пробега
     if (chartType === 'earnings' || chartType === 'mileage') {
-      return <BarChart {...commonProps} />;
+      return <BarChart {...commonProps} chartConfig={barChartConfig} />;
     }
 
-    // LineChart для заказов и эффективности
-    return <LineChart {...commonProps} bezier />;
+    return (
+      <LineChart
+        {...commonProps}
+        chartConfig={baseConfig}
+        formatYLabel={formatYLabel}
+        bezier
+      />
+    );
   };
 
   const comparison = useMemo(
@@ -178,7 +199,10 @@ export default function StatsScreen() {
   );
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ paddingBottom: 32 }}
+    >
       {/* свитчер периодов */}
       <View style={styles.periodSelector}>
         {PERIODS.map((p) => (

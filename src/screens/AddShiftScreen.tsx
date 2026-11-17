@@ -137,7 +137,10 @@ export default function AddShiftScreen() {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ paddingBottom: 32 }}
+    >
       <DatePicker label="Дата" value={date} onChange={setDate} />
 
       {isAuto && (
