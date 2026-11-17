@@ -187,10 +187,10 @@ export default function HomeScreen() {
                     {Math.round(item.netProfit || 0)}₽
                   </Text>
                 </View>
-                {item.notes ? (
+              </View>
+              {item.notes ? (
                   <Text style={styles.notesText}>{item.notes}</Text>
                 ) : null}
-              </View>
             </View>
           )}
         />
