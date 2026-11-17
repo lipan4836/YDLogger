@@ -20,6 +20,7 @@ import { BarChart, LineChart } from 'react-native-chart-kit';
 import { TopDays } from '../components/TopDays';
 import { ActivityCalendar } from '../components/ActivityCalendar';
 import { PeriodComparison } from '../components/PeriodComparison';
+import { useSettings } from '../hooks/useSettings';
 
 // TODO округления по оси Y в граффиках
 
@@ -45,8 +46,15 @@ const MAX_CHART_POINTS = 12;
 
 export default function StatsScreen() {
   const { shifts } = useShifts();
+  const { settings } = useSettings();
   const [period, setPeriod] = useState<Period>('month');
   const [chartType, setChartType] = useState<ChartType>('earnings');
+
+  const isFoot = settings.courierType === 'foot';
+
+  const availableChartTypes = isFoot
+    ? CHART_TYPES.filter((ct) => ct.key !== 'mileage')
+    : CHART_TYPES;
 
   const metrics = useMemo(() => {
     return calculateMetrics(shifts, period);
@@ -195,7 +203,7 @@ export default function StatsScreen() {
       </View>
       {/* свитчеры графиков */}
       <View style={styles.chartTabs}>
-        {CHART_TYPES.map((ct) => (
+        {availableChartTypes.map((ct) => (
           <Pressable
             key={ct.key}
             style={[
@@ -220,7 +228,10 @@ export default function StatsScreen() {
       {/* календарь активности */}
       <ActivityCalendar shifts={shifts} period={period} />
       {/* сравнение с прошлым периодом */}
-      <PeriodComparison comparison={comparison} />
+      <PeriodComparison
+        comparison={comparison}
+        courierType={settings.courierType}
+      />
       {/* финансы */}
       <Text style={styles.sectionTitle}>Финансы</Text>
       <View style={styles.cardsRow}>
@@ -229,11 +240,13 @@ export default function StatsScreen() {
           value={`${Math.round(metrics.totalEarnings).toLocaleString()}₽`}
           color="#007aff"
         />
-        <StatsCard
-          title="Расходы на топливо"
-          value={`${Math.round(metrics.totalFuelCost).toLocaleString()}₽`}
-          color="#FF9500"
-        />
+        {!isFoot && (
+          <StatsCard
+            title="Расходы на топливо"
+            value={`${Math.round(metrics.totalFuelCost).toLocaleString()}₽`}
+            color="#FF9500"
+          />
+        )}
       </View>
       <View style={styles.cardsRow}>
         <StatsCard
@@ -256,11 +269,13 @@ export default function StatsScreen() {
           subtitle="чистая прибыль"
           color="#FF2D55"
         />
-        <StatsCard
-          title="Заработок на км"
-          value={`${Math.round(metrics.earningsPerKm)}₽/км`}
-          color="#FF2D55"
-        />
+        {!isFoot && (
+          <StatsCard
+            title="Заработок на км"
+            value={`${Math.round(metrics.earningsPerKm)}₽/км`}
+            color="#FF2D55"
+          />
+        )}
       </View>
       <View style={styles.cardsRow}>
         <StatsCard
@@ -289,11 +304,13 @@ export default function StatsScreen() {
         />
       </View>
       <View style={styles.cardsRow}>
-        <StatsCard
-          title="Общий пробег"
-          value={`${Math.round(metrics.totalMileage)}км`}
-          color="#007AFF"
-        />
+        {!isFoot && (
+          <StatsCard
+            title="Общий пробег"
+            value={`${Math.round(metrics.totalMileage)}км`}
+            color="#007AFF"
+          />
+        )}
         <StatsCard
           title="Всего заказов"
           value={metrics.totalOrders}
@@ -305,6 +322,7 @@ export default function StatsScreen() {
         bestOrders={topDays.bestOrders}
         bestHours={topDays.bestHours}
         bestMileage={topDays.bestMileage}
+        courierType={settings.courierType}
       />
     </ScrollView>
   );

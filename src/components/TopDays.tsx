@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
-import { Shift } from '../types';
+import { CourierType, Shift } from '../types';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { ICONS } from '../constants/icons';
 
@@ -10,6 +10,7 @@ interface TopDaysProps {
   bestOrders: Shift | null;
   bestHours: Shift | null;
   bestMileage: Shift | null;
+  courierType: CourierType;
 }
 
 const ICON_COLOR = '#007AFF';
@@ -20,6 +21,7 @@ export function TopDays({
   bestHours,
   bestMileage,
   bestOrders,
+  courierType,
 }: TopDaysProps) {
   if (!bestEarnings && !bestOrders && !bestHours && !bestMileage) {
     return null;
@@ -79,7 +81,7 @@ export function TopDays({
         </View>
       )}
 
-      {bestMileage && (
+      {bestMileage && courierType !== 'foot' && (
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
             <Ionicons
