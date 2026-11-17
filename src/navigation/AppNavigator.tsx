@@ -3,13 +3,13 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from '../screens/HomeScreen';
 import AddShiftScreen from '../screens/AddShiftScreen';
 import StatsScreen from '../screens/StatsScreen';
-import BackupScreen from '../screens/BackupScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 
 export type RootStackParamList = {
   Home: undefined;
   AddShift: { shiftId?: number } | undefined;
   Stats: undefined;
-  Backup: undefined;
+  Settings: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -34,9 +34,9 @@ export default function AppNavigator() {
           options={{ title: 'Статистика' }}
         />
         <Stack.Screen
-          name="Backup"
-          component={BackupScreen}
-          options={{ title: 'Бэкап данных' }}
+          name="Settings"
+          component={SettingsScreen}
+          options={{ title: 'Настройки' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
