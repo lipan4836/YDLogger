@@ -10,6 +10,7 @@ import {
   FlatList,
   StyleSheet,
   Alert,
+  useWindowDimensions,
 } from 'react-native';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
@@ -26,6 +27,9 @@ export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp>();
   const { shifts, loading, deleteShift, refresh } = useShifts();
   const { settings } = useSettings();
+  const { width } = useWindowDimensions();
+
+  const optionFontSize = width < 340 ? 12 : width < 380 ? 13 : 14;
 
   useFocusEffect(
     useCallback(() => {
@@ -104,19 +108,23 @@ export default function HomeScreen() {
           style={styles.button}
           onPress={() => navigation.navigate('AddShift')}
         >
-          <Text style={styles.buttonText}>Добавить смену</Text>
+          <Text style={[styles.buttonText, { fontSize: optionFontSize }]}>
+            Добавить смену
+          </Text>
         </Pressable>
         <Pressable
           style={[styles.button, styles.secondaryButton]}
           onPress={() => navigation.navigate('Stats')}
         >
-          <Text style={styles.buttonText}>Статистика</Text>
+          <Text style={[styles.buttonText, { fontSize: optionFontSize }]}>
+            Статистика
+          </Text>
         </Pressable>
         <Pressable
           style={[styles.button, styles.settingsButton]}
           onPress={() => navigation.navigate('Settings')}
         >
-          <Ionicons name={ICONS.settings} size={22} color="#fff" />
+          <Ionicons name={ICONS.settings} size={22} color="#000" />
         </Pressable>
       </View>
 
@@ -189,8 +197,8 @@ export default function HomeScreen() {
                 </View>
               </View>
               {item.notes ? (
-                  <Text style={styles.notesText}>{item.notes}</Text>
-                ) : null}
+                <Text style={styles.notesText}>{item.notes}</Text>
+              ) : null}
             </View>
           )}
         />
@@ -202,18 +210,24 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: '#fff' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  buttons: { flexDirection: 'row', gap: 8, marginBottom: 16, padding: 8 },
+  buttons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 4,
+    marginBottom: 16,
+    padding: 0,
+  },
   button: {
     flex: 1,
     backgroundColor: '#007AFF',
-    padding: 12,
+    padding: 8,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   secondaryButton: { backgroundColor: '#34C759' },
   settingsButton: {
-    backgroundColor: '#8E8E93',
+    backgroundColor: 'transparent',
     flex: 0.3,
     justifyContent: 'center',
   },

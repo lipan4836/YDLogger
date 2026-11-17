@@ -2,9 +2,11 @@ import { View, Text, StyleSheet } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { PeriodComparison as PeriodComparisonType } from '../utils/stats';
 import { ICONS } from '../constants/icons';
+import { CourierType } from '../types';
 
 interface PeriodComparisonProps {
   comparison: PeriodComparisonType | null;
+  courierType: CourierType;
 }
 
 function formatPercent(value: number): string {
@@ -31,7 +33,10 @@ function getColor(value: number): string {
   return '#8E8E93';
 }
 
-export function PeriodComparison({ comparison }: PeriodComparisonProps) {
+export function PeriodComparison({
+  comparison,
+  courierType,
+}: PeriodComparisonProps) {
   if (!comparison) return null;
 
   const { current, changes } = comparison;
@@ -87,21 +92,29 @@ export function PeriodComparison({ comparison }: PeriodComparisonProps) {
         </View>
       </View>
 
-      <View style={styles.row}>
-        <View style={styles.labelContainer}>
-          <Ionicons name={ICONS.mileage} size={ICON_SIZE} color={ICON_COLOR} />
-          <Text style={styles.label}>Пробег</Text>
-        </View>
-        <Text style={styles.value}>
-          {Math.round(current.totalMileage).toLocaleString()} км
-        </Text>
-        <View style={styles.arrowContainer}>
-          {getArrowIcon(changes.mileage)}
-          <Text style={[styles.percent, { color: getColor(changes.mileage) }]}>
-            {formatPercent(changes.mileage)}
+      {courierType !== 'foot' && (
+        <View style={styles.row}>
+          <View style={styles.labelContainer}>
+            <Ionicons
+              name={ICONS.mileage}
+              size={ICON_SIZE}
+              color={ICON_COLOR}
+            />
+            <Text style={styles.label}>Пробег</Text>
+          </View>
+          <Text style={styles.value}>
+            {Math.round(current.totalMileage).toLocaleString()} км
           </Text>
+          <View style={styles.arrowContainer}>
+            {getArrowIcon(changes.mileage)}
+            <Text
+              style={[styles.percent, { color: getColor(changes.mileage) }]}
+            >
+              {formatPercent(changes.mileage)}
+            </Text>
+          </View>
         </View>
-      </View>
+      )}
     </View>
   );
 }
