@@ -118,6 +118,12 @@ export default function HomeScreen() {
     return groups;
   }, [shifts, period]);
 
+  const handlePeriodChange = (newPeriod: GroupPeriod) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setPeriod(newPeriod);
+    setExpandedSections(new Set());
+  };
+
   const toggleSection = (id: string) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     const newSet = new Set(expandedSections);
@@ -193,6 +199,59 @@ export default function HomeScreen() {
     );
   }
 
+  const renderShiftCard = (shift: Shift) => (
+    <View style={styles.shiftCard}>
+      <View style={styles.shiftHeader}>
+        <Text style={styles.shiftDate}>
+          {format(new Date(shift.date), 'dd MMMM yyyy', { locale: ru })}
+        </Text>
+        <View style={styles.actionButtons}>
+          <Pressable
+            onPress={() =>
+              navigation.navigate('AddShift', { shiftId: shift.id })
+            }
+            style={styles.iconButton}
+          >
+            <Ionicons name={ICONS.edit} size={20} color="#007AFF" />
+          </Pressable>
+          <Pressable
+            onPress={() => handleDeleteShift(shift.id)}
+            style={styles.iconButton}
+          >
+            <Ionicons name={ICONS.delete} size={20} color="#FF3B30" />
+          </Pressable>
+        </View>
+      </View>
+
+      <View style={styles.shiftStats}>
+        {settings.courierType !== 'foot' && (
+          <View style={styles.statItem}>
+            <Ionicons name={ICONS.mileage} size={14} color="#666" />
+            <Text style={styles.detailText}>{shift.mileage} км</Text>
+          </View>
+        )}
+        <View style={styles.statItem}>
+          <Ionicons name={ICONS.orders} size={14} color="#666" />
+          <Text style={styles.detailText}>{shift.ordersCount}</Text>
+        </View>
+        <View style={styles.statItem}>
+          <Ionicons name={ICONS.hours} size={14} color="#666" />
+          <Text style={styles.detailText}>{shift.hoursWorked}ч</Text>
+        </View>
+        <View style={styles.statItem}>
+          <Ionicons name={ICONS.earnings} size={14} color="#666" />
+          <Text style={styles.detailText}>
+            {shift.netProfit === shift.earnings
+              ? `${shift.earnings}₽`
+              : `${Math.round(shift.netProfit || 0)}₽ / ${shift.earnings}₽`}
+          </Text>
+        </View>
+      </View>
+
+      {shift.notes ? <Text style={styles.notesText}>{shift.notes}</Text> : null}
+    </View>
+  );
+
   return (
     <View style={styles.container}>
       <View style={styles.buttons}>
@@ -250,7 +309,7 @@ export default function HomeScreen() {
                   styles.periodButton,
                   period === p && styles.periodButtonActive,
                 ]}
-                onPress={() => setPeriod(p)}
+                onPress={() => handlePeriodChange(p)}
               >
                 <Text
                   style={[
@@ -264,126 +323,53 @@ export default function HomeScreen() {
             ))}
           </View>
 
-          {/* Список с группировкой */}
-          <FlatList
-            data={groupedShifts}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.listContainer}
-            renderItem={({ item: group }) => {
-              const isExpanded = expandedSections.has(group.id);
-              return (
-                <View style={styles.groupContainer}>
-                  <Pressable
-                    style={styles.groupHeader}
-                    onPress={() => toggleSection(group.id)}
-                  >
-                    <View style={styles.groupTitleContainer}>
-                      <Text style={styles.groupTitle}>{group.title}</Text>
-                      <Text style={styles.groupSummary}>{group.summary}</Text>
-                    </View>
-                    <Ionicons
-                      name={isExpanded ? 'chevron-up' : 'chevron-down'}
-                      size={20}
-                      color="#666"
-                    />
-                  </Pressable>
+          {/* Режим "День" — плоский список */}
+          {period === 'day' ? (
+            <FlatList
+              data={shifts}
+              keyExtractor={(item) => item.id.toString()}
+              contentContainerStyle={styles.listContainer}
+              renderItem={({ item }) => renderShiftCard(item)}
+            />
+          ) : (
+            /* Режим "Неделя"/"Месяц" — аккордеон с группами */
+            <FlatList
+              data={groupedShifts}
+              keyExtractor={(item) => item.id}
+              contentContainerStyle={styles.listContainer}
+              renderItem={({ item: group }) => {
+                const isExpanded = expandedSections.has(group.id);
+                return (
+                  <View style={styles.groupContainer}>
+                    <Pressable
+                      style={styles.groupHeader}
+                      onPress={() => toggleSection(group.id)}
+                    >
+                      <View style={styles.groupTitleContainer}>
+                        <Text style={styles.groupTitle}>{group.title}</Text>
+                        <Text style={styles.groupSummary}>{group.summary}</Text>
+                      </View>
+                      <Ionicons
+                        name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                        size={20}
+                        color="#666"
+                      />
+                    </Pressable>
 
-                  {isExpanded && (
-                    <View style={styles.shiftsList}>
-                      {group.shifts.map((shift) => (
-                        <View key={shift.id} style={styles.shiftCard}>
-                          <View style={styles.shiftHeader}>
-                            <Text style={styles.shiftDate}>
-                              {format(new Date(shift.date), 'dd MMMM yyyy', {
-                                locale: ru,
-                              })}
-                            </Text>
-                            <View style={styles.actionButtons}>
-                              <Pressable
-                                onPress={() =>
-                                  navigation.navigate('AddShift', {
-                                    shiftId: shift.id,
-                                  })
-                                }
-                                style={styles.iconButton}
-                              >
-                                <Ionicons
-                                  name={ICONS.edit}
-                                  size={20}
-                                  color="#007AFF"
-                                />
-                              </Pressable>
-                              <Pressable
-                                onPress={() => handleDeleteShift(shift.id)}
-                                style={styles.iconButton}
-                              >
-                                <Ionicons
-                                  name={ICONS.delete}
-                                  size={20}
-                                  color="#FF3B30"
-                                />
-                              </Pressable>
-                            </View>
+                    {isExpanded && (
+                      <View style={styles.shiftsList}>
+                        {group.shifts.map((shift) => (
+                          <View key={shift.id} style={styles.shiftCardInner}>
+                            {renderShiftCard(shift)}
                           </View>
-
-                          <View style={styles.shiftStats}>
-                            {settings.courierType !== 'foot' && (
-                              <View style={styles.statItem}>
-                                <Ionicons
-                                  name={ICONS.mileage}
-                                  size={14}
-                                  color="#666"
-                                />
-                                <Text style={styles.detailText}>
-                                  {shift.mileage} км
-                                </Text>
-                              </View>
-                            )}
-                            <View style={styles.statItem}>
-                              <Ionicons
-                                name={ICONS.orders}
-                                size={14}
-                                color="#666"
-                              />
-                              <Text style={styles.detailText}>
-                                {shift.ordersCount}
-                              </Text>
-                            </View>
-                            <View style={styles.statItem}>
-                              <Ionicons
-                                name={ICONS.hours}
-                                size={14}
-                                color="#666"
-                              />
-                              <Text style={styles.detailText}>
-                                {shift.hoursWorked}ч
-                              </Text>
-                            </View>
-                            <View style={styles.statItem}>
-                              <Ionicons
-                                name={ICONS.earnings}
-                                size={14}
-                                color="#666"
-                              />
-                              <Text style={styles.detailText}>
-                                {shift.netProfit === shift.earnings
-                                  ? `${shift.earnings}₽`
-                                  : `${Math.round(shift.netProfit || 0)}₽ / ${shift.earnings}₽`}
-                              </Text>
-                            </View>
-                          </View>
-
-                          {shift.notes ? (
-                            <Text style={styles.notesText}>{shift.notes}</Text>
-                          ) : null}
-                        </View>
-                      ))}
-                    </View>
-                  )}
-                </View>
-              );
-            }}
-          />
+                        ))}
+                      </View>
+                    )}
+                  </View>
+                );
+              }}
+            />
+          )}
         </>
       )}
       <WelcomeModal />
@@ -437,36 +423,20 @@ const styles = StyleSheet.create({
   periodButtonText: { fontSize: 13, color: '#666', fontWeight: '500' },
   periodButtonTextActive: { color: '#007AFF', fontWeight: '600' },
 
-  // Группы
+  // Список
   listContainer: { paddingHorizontal: 16, paddingBottom: 32 },
-  groupContainer: {
-    marginBottom: 16,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
-    overflow: 'hidden',
-  },
-  groupHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 16,
-    backgroundColor: '#f9f9f9',
-  },
-  groupTitleContainer: { flex: 1 },
-  groupTitle: { fontSize: 16, fontWeight: '600', color: '#333' },
-  groupSummary: {
-    fontSize: 13,
-    color: '#007AFF',
-    fontWeight: '500',
-    marginTop: 2,
-  },
 
-  // Карточки смен внутри группы
-  shiftsList: { borderTopWidth: 1, borderTopColor: '#e0e0e0' },
+  // Карточка смены (плоский режим "День")
   shiftCard: {
+    backgroundColor: '#f5f5f5',
     padding: 16,
+    borderRadius: 12,
+    marginBottom: 4,
+  },
+  // Карточка смены внутри группы (без внешнего margin)
+  shiftCardInner: {
+    backgroundColor: '#fff',
+    padding: 6,
     borderBottomWidth: 1,
     borderBottomColor: '#f0f0f0',
   },
@@ -491,6 +461,32 @@ const styles = StyleSheet.create({
     borderTopColor: '#e0e0e0',
     paddingTop: 8,
   },
+
+  // Группы (аккордеон)
+  groupContainer: {
+    marginBottom: 12,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    overflow: 'hidden',
+  },
+  groupHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 12,
+    backgroundColor: '#f9f9f9',
+  },
+  groupTitleContainer: { flex: 1 },
+  groupTitle: { fontSize: 16, fontWeight: '600', color: '#333' },
+  groupSummary: {
+    fontSize: 13,
+    color: '#007AFF',
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  shiftsList: { borderTopWidth: 1, borderTopColor: '#e0e0e0' },
 
   // Dev tools
   devToolsContainer: {
