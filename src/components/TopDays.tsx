@@ -4,6 +4,7 @@ import { ru } from 'date-fns/locale';
 import { CourierType, Shift } from '../types';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { ICONS } from '../constants/icons';
+import { pluralize } from '../utils/pluralize';
 
 interface TopDaysProps {
   bestEarnings: Shift | null;
@@ -61,7 +62,10 @@ export function TopDays({
             <Ionicons name={ICONS.orders} size={ICON_SIZE} color={ICON_COLOR} />
             <Text style={styles.cardTitle}>Больше всего заказов</Text>
           </View>
-          <Text style={styles.cardValue}>{bestOrders.ordersCount} заказов</Text>
+          <Text style={styles.cardValue}>
+            {bestOrders.ordersCount}{' '}
+            {pluralize(bestOrders.ordersCount, 'заказ', 'заказа', 'заказов')}
+          </Text>
           <Text style={styles.cardDate}>
             {format(new Date(bestOrders.date), 'dd MMMM yyyy', { locale: ru })}
           </Text>
